@@ -24,6 +24,19 @@ Help analysts move from raw tabular data to an understandable view of the data w
 - Keep generated findings traceable to the columns, filters, and calculations that support them.
 - Avoid sending user data to external services unless that behaviour is explicit and configurable.
 
+## Data-profiling output contract
+
+Every profiling run should produce a reproducible snapshot with:
+
+- **Dataset identity:** original filename, detected format, byte size, and a stable import identifier.
+- **Shape:** input row and column counts, plus any rows excluded during parsing and the reason for each exclusion.
+- **Missingness:** per-column missing-value count and percentage, using the parsed row count as the denominator.
+- **Duplicates:** exact duplicate-row count, with the comparison scope stated explicitly.
+- **Type inference:** inferred type, non-null parse-failure count, and the inference rule used for each column.
+- **Provenance:** the profiling timestamp, application version, and any user-selected parsing options.
+
+Profiling must be read-only: preserve the imported values and report proposed cleaning separately. Percentages should be calculated from counts rather than rounded intermediate values. Empty datasets and columns containing only missing values must return explicit, documented results instead of raising avoidable errors.
+
 ## Suggested implementation sequence
 
 1. Define supported file formats, size limits, and dataset schema.
