@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HarryInData/InsightAi/blob/main/schemas/data-profile.schema.json",
+  "title": "InsightAI data profile",
+  "description": "Reproducible, read-only profiling result for an imported tabular dataset.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "dataset", "shape", "missingness", "duplicates", "columns", "provenance"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["import_id", "filename", "format", "size_bytes"],
+      "properties": {
+        "import_id": { "type": "string", "minLength": 1 },
+        "filename": { "type": "string", "minLength": 1 },
+        "format": { "type": "string", "enum": ["csv", "xlsx"] },
+        "size_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_rows", "parsed_rows", "column_count", "excluded_rows"],
+      "properties": {
+        "input_rows": { "type": "integer", "minimum": 0 },
+        "parsed_rows": { "type": "integer", "minimum": 0 },
+        "column_count": { "type": "integer", "minimum": 0 },
+        "excluded_rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["count", "reason"],
+            "properties": {
+              "count": { "type": "integer", "minimum": 1 },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "missingness": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["column", "missing_count", "missing_percentage"],
+        "properties": {
+          "column": { "type": "string" },
+          "missing_count": { "type": "integer", "minimum": 0 },
+          "missing_percentage": {
+            "oneOf": [
+              { "type": "number", "minimum": 0, "maximum": 100 },
+              { "type": "null", "description": "Use null when parsed_rows is zero." }
+            ]
+          }
+        }
+      }
+    },
+    "duplicates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exact_duplicate_rows", "comparison_scope"],
+      "properties": {
+        "exact_duplicate_rows": { "type": "integer", "minimum": 0 },
+        "comparison_scope": { "const": "all_columns" }
+      }
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "inferred_type", "non_null_count", "missing_count", "parse_failure_count", "inference_rule"],
+        "properties": {
+          "name": { "type": "string" },
+          "inferred_type": { "type": "string", "enum": ["boolean", "integer", "number", "string", "date", "datetime", "unknown"] },
+          "non_null_count": { "type": "integer", "minimum": 0 },
+          "missing_count": { "type": "integer", "minimum": 0 },
+          "parse_failure_count": { "type": "integer", "minimum": 0 },
+          "inference_rule": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profiled_at", "application_version", "parsing_options"],
+      "properties": {
+        "profiled_at": { "type": "string", "format": "date-time" },
+        "application_version": { "type": "string", "minLength": 1 },
+        "parsing_options": { "type": "object" }
+      }
+    }
+  }
+}
